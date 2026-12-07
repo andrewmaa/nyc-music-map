@@ -4,7 +4,7 @@
 
 Music shows up in New York in two very different ways: as concerts the city lists in its parks, and as "Loud Music/Party" complaints people file through 311. This project puts the two side by side for 2016–2018 to see where and when each one happens, and whether places with more park concerts see more or fewer complaints. A final section looks at how loud-music complaints changed during COVID-19 and what that says about 311 data.
 
-> Project around 80% complete. Data download, cleaning, all analyses and both notebooks are done and run from start to finish. Just need to further interpret the full results, name the clusters, and see if extra controls can further narrow down findings.
+> Project is around 80% complete. Data downloading, cleaning, all analyses, and both notebooks are done and run from start to finish. Just need to further interpret the full results, name the clusters, and see if extra controls can further narrow down findings.
 
 
 
