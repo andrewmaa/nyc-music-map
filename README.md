@@ -4,7 +4,7 @@
 
 Music shows up in New York in two very different ways: as concerts the city lists in its parks, and as "Loud Music/Party" complaints people file through 311. This project puts the two side by side for 2016–2018 to see where and when each one happens, and whether places with more park concerts see more or fewer complaints. A final section looks at how loud-music complaints changed during COVID-19 and what that says about 311 data.
 
-> Project is around 80% complete. Data downloading, cleaning, all analyses, and both notebooks are done and run from start to finish. Just need to further interpret the full results, name the clusters, and see if extra controls can further narrow down findings.
+> Data downloading, cleaning, all analyses and both notebooks are done and run from start to finish, and the results below come from the full run. Possible extensions (extra controls) are listed under Next steps.
 
 
 
@@ -15,7 +15,7 @@ Music shows up in New York in two very different ways: as concerts the city list
 3. Do areas with more park concerts have more or fewer complaints per resident? Do complaints go up near a concert on the day of the concert?
 4. Can we group areas into types based on their music activity (k-means clustering)?
 5. Can we predict each area's monthly complaint count, and do park concerts help the prediction (count regression)?
-6. 
+6. How did loud-music complaints change during COVID-19 (2016–2021), and was the change the same in every borough?
 
 ## Data
 
@@ -28,7 +28,8 @@ All data is from NYC Open Data and is downloaded by `init.ipynb`, so nothing lar
 |parks\_event\_categories.csv|NYC Parks Events Listing – Event Categories|xtsw-fqvh|Identifying concerts|
 |parks\_event\_locations.csv|NYC Parks Events Listing – Event Locations|cpcm-i88g|Concert coordinates, zip code, borough|
 |zip\_population.csv|Modified Zip Code Tabulation Areas (MODZCTA)|pri4-ifjk|Population of each zip code area|
-|311\_monthly\_2016\_2019.csv|311 Service Requests from 2010 to 2019|76ig-c548|Monthly complaint counts by borough (COVID section)|
+|311\_loud\_music\_2019\_dates.csv|311 Service Requests from 2010 to 2019|76ig-c548|Date and borough of every 2019 "Loud Music/Party" complaint (COVID section)|
+|311\_monthly\_2016\_2019.csv|Built by `init.ipynb` from the four files above|–|Monthly complaint counts by borough (COVID section)|
 |311\_monthly\_2020\_2021.csv|311 Service Requests from 2010 to Present|erm2-nwe9|Monthly complaint counts by borough (COVID section)|
 
 ### 
@@ -79,8 +80,9 @@ What we did
 |6. Panel|One row per area per month (36 months) with complaints, concerts, population and season.|
 |7a. Area comparison|One way ANOVA comparing the (log) complaint rate of areas with no concerts, up to 5 a year, and more than 5 a year, with a normality check of each group.|
 |7b. Concert days|For each concert location and day, complaints within 500m are compared with the same weekday 1 and 2 weeks before and after at the same location. This is repeated at 1 km and for evening concerts only. Applied a one sample t-test on each location's average difference (H0: concert days are like normal days).|
-|8. Clustering|k-means on five standardized area features (complaint rate, park concerts, weekend, night and summer share of complaints). Optimal k is chosen by silhouette score with the elbow plot as a sort of reference check.|
+|8. Clustering|k-means on five standardized area features (complaint rate, park concerts, weekend, night and summer share of complaints). Optimal k is chosen by silhouette score with the elbow plot as a sort of reference check. Each cluster is given a plain-language name from its profile, shown in the table, heatmap and map.|
 |9. Regression|Three models predict each area's monthly complaints: two negative binomial regressions and a random forest. Trained on 2016–2017, tested on 2018, compared against a baseline (each area's same-month average). Each model is fitted with and without park concerts, and we compare the test error (MAE and RMSE).|
+|10. COVID-19|Citywide monthly complaints for 2016–2021, and each borough's yearly totals with the change from 2019 to 2020. Raw counts, as each borough is compared only with itself.|
 
 ### 
 
@@ -155,12 +157,18 @@ None of the differences are statistically significant. The area-level link most 
 
 K-means grouped 176 areas into 4 clusters (with the highest silhouette score being 0.238). The scores for k = 2 to 4 were very close (0.23–0.24), so the clusters here are only loosely separated and should be read as vague tendencies.
 
-|Cluster|Areas|Median complaints per 1,000 per year|Concerts per year (avg)|Weekend share|Night share|Summer share|Main borough|Suggested name|
+|Cluster|Name|Areas|Median complaints per 1,000 per year|Concerts per year (avg)|Weekend share|Night share|Summer share|Main borough|
 |-|-|-|-|-|-|-|-|-|
-|0|13|25.9|**18.9**|0.43|0.42|0.26|Manhattan|Concert hubs; complaints less tied to nights and weekends|
-|1|45|**8.2**|0.5|0.52|0.59|0.28|Queens|Low-complaint areas|
-|2|50|16.3|1.1|**0.65**|**0.61**|**0.43**|Queens|Summer weekend-night parties|
-|3|68|**36.0**|2.9|0.52|0.57|0.32|Manhattan|High complaints year-round|
+|0|**Park-concert hubs**|13|25.9|**18.9**|0.43|0.42|0.26|Manhattan|
+|1|**Quiet areas**|45|**8.2**|0.5|0.52|0.59|0.28|Queens|
+|2|**Summer-weekend party areas**|50|16.3|1.1|**0.65**|**0.61**|**0.43**|Queens|
+|3|**Year-round complaint hotspots**|68|**36.0**|2.9|0.52|0.57|0.32|Manhattan|
+
+* **Park-concert hubs:** far more park concerts than any other group. Complaints are moderate and less tied to nights, weekends and summer, so they are spread more evenly through the week and year.
+* **Quiet areas:** the fewest complaints and almost no park concerts, with close-to-average timing.
+* **Summer-weekend party areas:** moderate complaints and few concerts, but the highest weekend, night and summer shares. Complaints bunch into warm weekend nights.
+* **Year-round complaint hotspots:** the most complaints, with only a few concerts and close-to-average timing, so the noise is steady rather than seasonal.
+* The cluster with the most park concerts (Park-concert hubs) is not the one with the most complaints (Year-round complaint hotspots), which fits the finding in section 3 that concerts don't add complaints.
 
 ### 
 
@@ -183,9 +191,28 @@ The counts are strongly over-dispersed (Poisson dispersion ratio 57.6), so negat
 
 
 
+### 6\. COVID-19: 2016–2021
+
+|Borough|2019|2020|Change 2019→2020|2021|Change 2019→2021|
+|-|-|-|-|-|-|
+|Bronx|60,680|185,579|**+206%**|148,047|+144%|
+|Manhattan|68,365|121,027|+77%|116,433|+70%|
+|Queens|47,695|82,053|+72%|79,527|+67%|
+|Staten Island|6,161|10,037|+63%|8,832|+43%|
+|Brooklyn|76,757|112,369|+46%|108,789|+42%|
+|**Citywide**|**259,658**|**511,065**|**+97%**|**461,628**|**+78%**|
+
+* Before 2020 the same seasonal pattern repeats every year: the low point is always February (about 11,000–12,600 a month) and the peak is June or July (about 26,000–36,000).
+* In 2020, complaints rose only slightly in March and April (about 17,300 and 20,300), then jumped in May (48,600) as the weather warmed during the lockdown. They peaked in August 2020 at 77,064, more than twice the busiest earlier month (June 2019, 36,343).
+* Complaints nearly doubled citywide from 2019 to 2020, and 2021 stayed far above 2019. The seasonal pattern came back in 2021 but at a much higher level: even its peak (July 2021, 61,549) is well above any pre-2020 month.
+* The rise was very uneven. The Bronx tripled and went from 23% of the city's complaints in 2019 to 36% in 2020, overtaking Brooklyn and Manhattan. Brooklyn had the most complaints before the pandemic but the smallest increase.
+* This is a reminder that 311 counts measure reporting as well as noise. More people at home, fewer other things to call about, and changes in who chose to call 311 all affect the counts, so the jump should not be read as an exact measure of how much louder the city got.
+
+
+
 ### Conclusion
 
-Park concerts take place where complaints are already common, but we find no sign that they add complaints: not on the day of the concert, and not in predicting monthly complaints. On the other hand, loud music complaints follow their own late-night, weekend rhythm, mostly unrelated to the city's park concert schedule.
+Park concerts take place where complaints are already common, but we find no sign that they add complaints: not on the day of the concert, and not in predicting monthly complaints. On the other hand, loud music complaints follow their own late-night, weekend rhythm, mostly unrelated to the city's park concert schedule. The COVID-19 years show how much that rhythm depends on how people live and what they report: complaints nearly doubled in 2020, most of all in the Bronx, without any park concerts behind the change.
 
 
 
@@ -198,16 +225,15 @@ Park concerts take place where complaints are already common, but we find no sig
 * Complaint locations are reported by callers
 * Population estimates are for a single period, not for each year.
 * The 2016–2019 and 2020–2021 complaint counts come from two different 311 datasets (the city moved older records to a separate dataset), so small differences in how they were processed are possible.
+* The COVID section's monthly counts are not deduplicated or cleaned like the main analysis, so its 2016–2018 totals are slightly higher (223,889 / 241,801 / 229,086 vs. 222,003 / 240,002 / 227,514, under 1% apart).
 
 
 
 ## Next steps
 
-1. Amend and complete the results section from the full run.
-2. Name each cluster in plain language from the heatmap.
-3. See if feasible to add weather (daily temperature and rain from NOAA) and holidays as controls, since both raise complaints and coincide with concerts.
-4. Use a finer time window in the concert-day comparison (complaints in the hours after a concert starts).
-5. To reduce confounding, let each area have its own seasonal pattern in the regression.
+1. See if feasible to add weather (daily temperature and rain from NOAA) and holidays as controls, since both raise complaints and coincide with concerts.
+2. Use a finer time window in the concert-day comparison (complaints in the hours after a concert starts).
+3. To reduce confounding, let each area have its own seasonal pattern in the regression.
 
 
 
@@ -215,7 +241,7 @@ Park concerts take place where complaints are already common, but we find no sig
 
 |Member|Contributions|
 |-|-|
-|*Andrew Ma*|*GitHub setup, locating data sources, downloading and loading code (`init.ipynb`), commented amendments to analysis portion*|
+|*Andrew Ma*|*GitHub setup, locating data sources, downloading and loading code (`init.ipynb`), commented amendments to analysis portion, COVID-19 extension (monthly 2016–2021 complaint downloads in `init.ipynb`, section 10 of `analysis.ipynb`, and its README results and limitations), cluster names, and updating the README with the full-run results*|
 |*Ryan Lee*|*Wrote up initial Analysis notebook and Readme.MD document*|
 
 Use of AI tools: Used to help debug parts of the analysis code and documentation (helped a lot with choosing more complex analysis such as the negative binomial, as had minimal experience with this and had trouble choosing regressions that worked). Though, we initially wrote, reviewed, ran, and checked all code and results ourselves before pushing.
