@@ -133,14 +133,14 @@ From the full run on 2016–2018 data: 689,519 loud-music complaints (222,003 / 
 ### 2\. When
 
 * Complaints are a late-night, weekend problem**:** 58% are made between 10 pm and 4 am, 55% on Saturday or Sunday, and 33% in June–August.
-* Park concerts are mostly daytime and summer events: 62% start before 6 pm, and 69% take place in June–August.
-* So the two overlap in season but mostly not in time of day.
+* Park concerts are mostly daytime and for summer events: 62% start before 6 pm, and 69% take place in June–August.
+* Thus, the two overlap seasonwise but mostly not in time of day.
 
 
 
 ### 3\. Do places with more park concerts have more or fewer complaints?
 
-* Across all areas, more concerts come with higher complaint rates. Areas with no concerts have a median of 14.7 complaints per 1,000 residents per year, compared with 25.5 for areas with up to 5 concerts a year and 30.1 for areas with more than 5 (one way ANOVA on the log rate: F = 11.97, p < 0.0001).
+* Across all areas, more concerts come with higher complaint rates. Areas with no concerts have a median of 14.7 complaints/1,000 residents/year, compared with 25.5 for areas with up to 5 concerts a year and 30.1 for areas with more than 5 (one-way ANOVA on the log rate: F = 11.97, p < 0.0001).
 * But on the day of a concert, complaints nearby don't go up. Comparing 1,128 concert days at 328 locations with the same weekday 1 and 2 weeks before and after:
 
 |Comparison|Concert days (avg complaints)|Control days (avg)|Change|t-test p|
